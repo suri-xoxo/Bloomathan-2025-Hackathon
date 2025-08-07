@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco-Quest</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        /* Custom Colors for a soft, nature-inspired palette */
+        :root {
+            --bg-light-green: #f0fdf4;
+            --primary-green: #4caf50;
+            --secondary-green: #8bc34a;
+            --dark-green: #2e7d32;
+            --text-dark: #333333;
+            --text-light: #555555;
+            --card-bg: #ffffff;
+            --border-color: #e0e0e0;
+            --hover-bg: #e8f5e9;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light-green);
+            color: var(--text-dark);
+            transition: background-color 0.3s ease;
+        }
+
+        .container {
+            max-width: 1024px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-green), var(--secondary-green));
+            color: #ffffff;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(76, 175, 80, 0.4);
+            text-align: center;
+        }
+
+        .nav-bar {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            margin-top: 1.5rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-around;
+            padding: 0.5rem;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 1rem 0;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            font-weight: 500;
+            color: var(--text-light);
+        }
+
+        .nav-btn:hover {
+            background-color: var(--hover-bg);
+        }
+
+        .nav-btn.active {
+            background-color: var(--hover-bg);
+            color: var(--primary-green);
+            font-weight: 600;
+        }
+
+        .content {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            margin-top: 1.5rem;
+            padding: 2rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .quest-list, .leaderboard-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .quest-item, .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .quest-item.completed {
+            background-color: var(--hover-bg);
+        }
+
+        .complete-button {
+            background-color: var(--dark-green);
+            color: #ffffff;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .complete-button:active {
+            transform: scale(0.98);
+        }
+
+        .complete-button:disabled {
+            background-color: #a3a3a3;
+            cursor: not-allowed;
+        }
+
+        .complete-button:hover:enabled {
+            background-color: var(--primary-green);
+        }
+
+        .rewards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .reward-card, .badge-card {
+            text-align: center;
+            padding: 1.5rem;
+            border-radius: 12px;
+            background-color: var(--bg-light-green);
+            border: 2px solid var(--border-color);
+            transition: border-color 0.2s, transform 0.2s;
+        }
+
+        .reward-card:hover {
+            border-color: var(--primary-green);
+            cursor: pointer;
+            transform: scale(1.02);
+        }
+
+        .badge-card.unlocked {
+            border-color: var(--dark-green);
+            background-color: var(--hover-bg);
+        }
+
+        /* Modal styling */
+        .modal {
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            position: relative;
+            max-width: 400px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .close-button {
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            color: #aaa;
+            cursor: pointer;
+        }
+
+        .close-button:hover,
+        .close-button:focus {
+            color: var(--dark-green);
+            text-decoration: none;
+        }
+
+        /* Calendar Styling */
+        .calendar-container {
+            padding: 0;
+            box-shadow: none;
+            max-width: none;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            background-color: transparent;
+            padding: 0;
+            box-shadow: none;
+        }
+
+        .calendar-header h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0;
+            color: var(--text-dark);
+        }
+
+        .calendar-nav {
+            display: flex;
+            align-items: center;
+        }
+
+        .calendar-nav button {
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin: 0 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            color: var(--text-light);
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+
+        .calendar-nav button:hover {
+            background-color: var(--hover-bg);
+        }
+
+        .calendar-nav button:active {
+            transform: scale(0.98);
+        }
+
+        .month-view-grid,
+        .day-view {
+            transition: opacity 0.5s ease;
+        }
+
+        .month-view-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            text-align: center;
+        }
+
+        .day-name {
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .calendar-day {
+            padding: 12px 8px;
+            border-radius: 8px;
+            font-weight: 400;
+            transition: background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .calendar-day:not(.empty):hover {
+            background-color: var(--hover-bg);
+            cursor: pointer;
+        }
+
+        .calendar-day.today {
+            background-color: var(--primary-green);
+            color: #ffffff;
+            font-weight: 700;
+            box-shadow: 0 4px 6px rgba(76, 175, 80, 0.2);
+        }
+
+        .calendar-day.has-events {
+            position: relative;
+        }
+
+        .calendar-day.has-events::after {
+            content: '•';
+            position: absolute;
+            bottom: 4px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ef4444;
+            font-size: 1.2rem;
+            line-height: 0;
+        }
+
+        .day-view-info {
+            background-color: var(--bg-light-green);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .day-view-info h3 {
+            font-size: 1.25rem;
+            color: var(--text-dark);
+            margin-top: 0;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .day-view-info ul {
+            list-style-type: disc;
+            padding-left: 20px;
+            margin: 0;
+        }
+
+        .day-view-info li {
+            margin-bottom: 10px;
+            color: var(--text-light);
+            line-height: 1.5;
+        }
+
+        .day-view-info li:last-child {
+            margin-bottom: 0;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <!-- Login Screen -->
+    <div id="login-screen" class="fixed inset-0 bg-gray-100 flex items-center justify-center p-4 z-50">
+        <div class="bg-white p-8 rounded-xl shadow-2xl w-full max-w-md">
+            <h1 class="text-3xl font-bold text-center mb-6" style="color: var(--dark-green);">
+                <i class="fas fa-leaf mr-2"></i>Eco-Quest Login
+            </h1>
+            <div class="flex mb-6">
+                <button id="signup-tab" class="flex-1 p-3 text-lg font-semibold rounded-t-lg text-gray-500 hover:text-emerald-600 transition-colors">Sign Up</button>
+            </div>
+            <!-- Sign Up Form -->
+            <form id="signup-form">
+                <div class="mb-4">
+                    <label for="signup-username-input" class="block text-gray-700 font-medium mb-2">Username</label>
+                    <input type="text" id="signup-username-input" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2" style="border-color: var(--border-color); focus-ring-color: var(--primary-green);" required>
+                </div>
+                <div class="mb-4">
+                    <label for="signup-email-input" class="block text-gray-700 font-medium mb-2">Email</label>
+                    <input type="email" id="signup-email-input" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2" style="border-color: var(--border-color); focus-ring-color: var(--primary-green);" required>
+                </div>
+                <div class="mb-4">
+                    <label for="signup-city-input" class="block text-gray-700 font-medium mb-2">City</label>
+                    <input type="text" id="signup-city-input" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2" style="border-color: var(--border-color); focus-ring-color: var(--primary-green);" required>
+                </div>
+                <div class="mb-6">
+                    <label for="signup-password-input" class="block text-gray-700 font-medium mb-2">Password</label>
+                    <input type="password" id="signup-password-input" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2" style="border-color: var(--border-color); focus-ring-color: var(--primary-green);" required>
+                </div>
+                <button type="submit" class="w-full text-white p-3 rounded-lg font-bold text-lg transition-colors" style="background-color: var(--dark-green); hover-bg-color: var(--primary-green);">Sign Up</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App Content -->
+    <div id="app-content" class="hidden">
+        <div class="container">
+            <!-- Header -->
+            <div class="header flex justify-between items-center">
+                <h1 class="text-3xl font-bold flex items-center">
+                    <i class="fas fa-leaf mr-2 text-white"></i> Eco-Quest
+                </h1>
+                <div class="text-lg font-medium">
+                    Welcome, <span id="user-name"></span>!
+                </div>
+                <button id="logout-btn" class="bg-white text-dark-green font-semibold py-2 px-4 rounded-full transition-colors hover:bg-gray-100" style="color: var(--dark-green);">
+                    Logout
+                </button>
+            </div>
+
+            <!-- Navigation Bar -->
+            <div class="nav-bar">
+                <button id="dashboard-btn" class="nav-btn active">
+                    <i class="fas fa-home"></i> Dashboard
+                </button>
+                <button id="leaderboard-btn" class="nav-btn">
+                    <i class="fas fa-trophy"></i> Leaderboard
+                </button>
+                <button id="rewards-btn" class="nav-btn">
+                    <i class="fas fa-gift"></i> Rewards
+                </button>
+                <button id="calendar-btn" class="nav-btn">
+                    <i class="fas fa-calendar-alt"></i> Calendar
+                </button>
+            </div>
+
+            <!-- Content Area -->
+            <div id="content-area" class="content">
+                <!-- Dynamic content will be rendered here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Modal -->
+    <div id="action-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="hideActionModal()">&times;</span>
+            <p id="action-text" class="text-xl font-semibold mb-4"></p>
+            <div id="action-buttons" class="hidden">
+                <button id="confirm-reward-btn" class="text-white font-bold py-2 px-4 rounded-lg mr-2" style="background-color: var(--dark-green); hover-bg-color: var(--primary-green);">Confirm</button>
+                <button id="cancel-reward-btn" class="bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded-lg hover:bg-gray-400">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data for the App
+        const allQuests = [
+            { id: 1, title: 'Use a Reusable Water Bottle', points: 10 },
+            { id: 2, title: 'Recycle a Plastic Bottle', points: 5 },
+            { id: 3, title: 'Walk or Bike Instead of Driving', points: 15 },
+            { id: 4, title: 'Turn Off Lights When Leaving a Room', points: 5 },
+            { id: 5, title: 'Pick Up a Piece of Litter', points: 20 },
+            { id: 6, title: 'Plant a Seed or a Small Plant', points: 25 },
+            { id: 7, title: 'Avoid Single-Use Plastic Bags', points: 10 },
+            { id: 8, title: 'Conserve Water by Shorter Shower', points: 15 },
+            { id: 9, title: 'Educate a Friend About Recycling', points: 20 },
+            { id: 10, title: 'Compost Your Food Scraps', points: 10 },
+            { id: 11, title: 'Volunteer at a Seattle park cleanup', points: 50 },
+            { id: 12, title: 'Participate in a Green Seattle Day event', points: 75 },
+            { id: 13, title: 'Attend a recycling workshop at a Seattle community center', points: 40 }
+        ];
+
+        const staticLeaderboardData = [
+            { user: 'Maria (UW)', score: 150 },
+            { user: 'Liam (Roosevelt High)', score: 125 },
+            { user: 'Sophia (Seattle U)', score: 110 },
+            { user: 'Alex (Garfield High)', score: 95 }
+        ];
+
+        const rewardsData = [
+            { id: 1, title: 'Local Coffee Shop Gift Card', description: 'A $25 gift card to a local, eco-friendly coffee shop.', pointsRequired: 50, image: 'https://placehold.co/100x100/6aa84f/ffffff?text=Gift+Card', type: 'prize' },
+            { id: 2, title: 'Hackathon Certificate', description: 'A verifiable certificate recognizing your participation and contribution to the hackathon.', pointsRequired: 100, image: 'https://placehold.co/100x100/4caf50/ffffff?text=Certificate', type: 'prize' },
+            { id: 3, title: 'Solar-Powered Phone Charger', description: 'An item to help you stay charged and green on the go.', pointsRequired: 200, image: 'https://placehold.co/100x100/2e7d32/ffffff?text=Solar', type: 'prize' },
+            { id: 4, title: '$50 Cash Prize', description: 'A cash prize for top performers on the leaderboard.', pointsRequired: 500, image: 'https://placehold.co/100x100/1b5e20/ffffff?text=Cash', type: 'prize' },
+            { id: 5, title: 'First Quest Badge', description: 'Awarded for completing your very first quest.', pointsRequired: 0, image: 'https://placehold.co/100x100/b0b0b0/ffffff?text=Badge', type: 'badge', condition: 'first_quest' },
+            { id: 6, title: '7 Day Streak Badge', description: 'Awarded for completing quests on 7 consecutive days.', pointsRequired: 0, image: 'https://placehold.co/100x100/b0b0b0/ffffff?text=Badge', type: 'badge', condition: '7_day_streak' }
+        ];
+
+        // Seattle-specific events for August 2025, used by the calendar
+        const events = {
+            '8/1/2025': ['Rainier Beach Urban Farm & Wetlands volunteer event.', 'City-wide bike-to-work day.'],
+            '8/7/2025': ['Discovery Park Trail Maintenance: Help clean up and maintain trails.', 'Historical fact: The Seattle Great Fire in 1889 led to a complete rebuild of the city\'s infrastructure.'],
+            '8/14/2025': ['Green Lake Park Restoration: Help remove invasive species and plant native foliage.', 'Talk on sustainable fishing practices in the Puget Sound.'],
+            '8/22/2025': ['Alki Beach Cleanup: Join a community effort to pick up litter and protect local marine life.', 'Workshop on composting at home.'],
+            '8/29/2025': ['Fremont Canal Cleanup: Volunteer to remove debris from the shoreline.', 'Local farmers market day with a focus on zero-waste packaging.']
+        };
+
+        // DOM Elements & Global State
+        const loginScreen = document.getElementById('login-screen');
+        const appContent = document.getElementById('app-content');
+        const contentArea = document.getElementById('content-area');
+        const signupForm = document.getElementById('signup-form');
+        const signupUsernameInput = document.getElementById('signup-username-input');
+        const signupEmailInput = document.getElementById('signup-email-input');
+        const signupCityInput = document.getElementById('signup-city-input');
+        const signupPasswordInput = document.getElementById('signup-password-input');
+        const signupTab = document.getElementById('signup-tab');
+        const loginTab = document.getElementById('login-tab');
+
+        const dashboardBtn = document.getElementById('dashboard-btn');
+        const leaderboardBtn = document.getElementById('leaderboard-btn');
+        const rewardsBtn = document.getElementById('rewards-btn');
+        const calendarBtn = document.getElementById('calendar-btn');
+        const logoutBtn = document.getElementById('logout-btn');
+        const userNameDisplay = document.getElementById('user-name');
+
+        const actionModal = document.getElementById('action-modal');
+        const actionText = document.getElementById('action-text');
+        const actionButtons = document.getElementById('action-buttons');
+        const confirmRewardBtn = document.getElementById('confirm-reward-btn');
+        const cancelRewardBtn = document.getElementById('cancel-reward-btn');
+        const closeModalBtn = document.querySelector('.close-button');
+
+        let loggedInUser = localStorage.getItem('loggedInUser');
+        let userScore = parseInt(localStorage.getItem('userScore')) || 0;
+        let completedQuests = JSON.parse(localStorage.getItem('completedQuests')) || [];
+        let activeDailyQuests = JSON.parse(localStorage.getItem('activeDailyQuests')) || [];
+        let lastQuestDate = localStorage.getItem('lastQuestDate') || '';
+        let userRewards = JSON.parse(localStorage.getItem('userRewards')) || [];
+        let userAccounts = JSON.parse(localStorage.getItem('userAccounts')) || {};
+        let questLog = JSON.parse(localStorage.getItem('questLog')) || {};
+
+        let currentRewardToRedeem = null;
+
+        // Calendar-specific state
+        const today = new Date();
+        let currentDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        let viewMode = 'day';
+
+        // Core Logic & Data Persistence
+        function saveUserData() {
+            localStorage.setItem('loggedInUser', loggedInUser);
+            localStorage.setItem('userScore', userScore);
+            localStorage.setItem('completedQuests', JSON.stringify(completedQuests));
+            localStorage.setItem('activeDailyQuests', JSON.stringify(activeDailyQuests));
+            localStorage.setItem('lastQuestDate', lastQuestDate);
+            localStorage.setItem('userRewards', JSON.stringify(userRewards));
+            localStorage.setItem('userAccounts', JSON.stringify(userAccounts));
+            localStorage.setItem('questLog', JSON.stringify(questLog));
+        }
+
+        function generateDailyQuests() {
+            const today = new Date().toDateString();
+            if (today === lastQuestDate && activeDailyQuests.length > 0) {
+                return;
+            }
+
+            const shuffledQuests = [...allQuests].sort(() => 0.5 - Math.random());
+            activeDailyQuests = shuffledQuests.slice(0, 4);
+            completedQuests = [];
+            lastQuestDate = today;
+            saveUserData();
+        }
+
+        function showActionModal(message, showButtons = false) {
+            actionText.textContent = message;
+            if (showButtons) {
+                actionButtons.classList.remove('hidden');
+            } else {
+                actionButtons.classList.add('hidden');
+            }
+            actionModal.classList.remove('hidden');
+            actionModal.classList.add('visible');
+        }
+
+        function hideActionModal() {
+            actionModal.classList.remove('visible');
+            actionModal.classList.add('hidden');
+        }
+
+        function login(username, isNewUser = false) {
+            loggedInUser = username;
+            if (isNewUser) {
+                userScore = 0;
+                userRewards = [];
+            } else {
+                const account = userAccounts[username];
+                if (account) {
+                    userScore = account.score;
+                    userRewards = account.rewards;
+                    questLog = account.questLog;
+                }
+            }
+            saveUserData();
+            loginScreen.classList.add('hidden');
+            appContent.classList.remove('hidden');
+            userNameDisplay.textContent = loggedInUser;
+
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            dashboardBtn.classList.add('active');
+
+            logoutBtn.style.display = 'block';
+
+            renderDashboard();
+            showActionModal(`Welcome, ${loggedInUser}!`);
+            setTimeout(hideActionModal, 3000);
+        }
+
+        function logout() {
+            if (loggedInUser) {
+                userAccounts[loggedInUser] = {
+                    username: loggedInUser,
+                    score: userScore,
+                    rewards: userRewards,
+                    questLog: questLog,
+                    city: userAccounts[loggedInUser]?.city
+                };
+                saveUserData();
+            }
+            localStorage.clear();
+            location.reload();
+        }
+
+        function checkAndAwardBadges(completedQuestId) {
+            const firstQuestBadge = rewardsData.find(r => r.condition === 'first_quest');
+            if (firstQuestBadge && !userRewards.includes(firstQuestBadge.id)) {
+                userRewards.push(firstQuestBadge.id);
+                showActionModal(`Badge Unlocked! You earned the "${firstQuestBadge.title}" badge.`);
+                setTimeout(hideActionModal, 3000);
+            }
+        }
+
+        window.completeQuest = function(questId) {
+            if (completedQuests.includes(questId)) {
+                return;
+            }
+
+            const quest = activeDailyQuests.find(q => q.id === questId);
+            if (quest) {
+                userScore += quest.points;
+                completedQuests.push(questId);
+
+                const today = new Date().toDateString();
+                if (!questLog[today]) {
+                    questLog[today] = [];
+                }
+                questLog[today].push(quest.title);
+
+                saveUserData();
+                checkAndAwardBadges(questId);
+                renderDashboard();
+                showActionModal(`Quest completed! You earned ${quest.points} points.`);
+                setTimeout(hideActionModal, 3000);
+            }
+        }
+
+        window.redeemReward = function(rewardId) {
+            const reward = rewardsData.find(r => r.id === rewardId);
+            if (!reward || reward.type === 'badge') return;
+
+            if (userScore >= reward.pointsRequired) {
+                showActionModal(`Do you want to redeem "${reward.title}" for ${reward.pointsRequired} points?`, true);
+                currentRewardToRedeem = rewardId;
+            } else {
+                showActionModal(`You do not have enough points for "${reward.title}". You need ${reward.pointsRequired} points.`);
+                setTimeout(hideActionModal, 3000);
+            }
+        }
+
+        // Dynamic View Rendering
+        function renderDashboard() {
+            generateDailyQuests();
+            contentArea.innerHTML = `
+                <div id="dashboard-content">
+                    <div id="score-display" class="bg-gray-50 p-4 rounded-lg text-center text-2xl font-bold mb-6" style="background-color: var(--hover-bg);">
+                        Total Points: <span id="points" style="color: var(--dark-green);">${userScore}</span>
+                    </div>
+                    <h2 class="text-2xl font-semibold mb-4">Today's Quests</h2>
+                    <ul class="quest-list">
+                        ${activeDailyQuests.map(quest => {
+                            const isCompleted = completedQuests.includes(quest.id);
+                            return `
+                                <li class="quest-item rounded-lg ${isCompleted ? 'completed' : ''}">
+                                    <div>
+                                        <span class="quest-title font-medium">${quest.title}</span><br>
+                                        <span class="quest-points text-gray-500 text-sm">Reward: +${quest.points} Points</span>
+                                    </div>
+                                    <button class="complete-button" ${isCompleted ? 'disabled' : ''} onclick="completeQuest(${quest.id})">
+                                        ${isCompleted ? 'Completed' : 'Complete'}
+                                    </button>
+                                </li>
+                            `;
+                        }).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+
+        function renderLeaderboard() {
+            const allUsers = [...staticLeaderboardData, { user: loggedInUser, score: userScore }];
+            const sortedLeaderboard = allUsers.sort((a, b) => b.score - a.score);
+
+            contentArea.innerHTML = `
+                <div id="leaderboard-content">
+                    <h2 class="text-2xl font-semibold mb-4">Community Leaderboard</h2>
+                    <ul class="leaderboard-list">
+                        ${sortedLeaderboard.map((entry, index) => `
+                            <li class="leaderboard-item rounded-lg">
+                                <span class="font-medium text-lg">#${index + 1} ${entry.user === loggedInUser ? `${entry.user} (You)` : entry.user}</span>
+                                <span class="font-semibold" style="color: var(--dark-green);">${entry.score} points</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+
+        function renderRewards() {
+            const prizes = rewardsData.filter(r => r.type === 'prize');
+            const badges = rewardsData.filter(r => r.type === 'badge');
+
+            contentArea.innerHTML = `
+                <div id="rewards-content">
+                    <div id="score-display" class="bg-gray-50 p-4 rounded-lg text-center text-2xl font-bold mb-6" style="background-color: var(--hover-bg);">
+                        Your Points: <span id="points" style="color: var(--dark-green);">${userScore}</span>
+                    </div>
+                    <h2 class="text-2xl font-semibold mb-4">Badges</h2>
+                    <p class="text-gray-500 mb-6">Earn these badges by completing special challenges!</p>
+                    <div class="rewards-grid">
+                        ${badges.map(reward => {
+                            const isUnlocked = userRewards.includes(reward.id);
+                            return `
+                                <div class="badge-card ${isUnlocked ? 'unlocked' : ''}">
+                                    <img src="${reward.image}" alt="${reward.title}" class="mx-auto mb-4">
+                                    <h3 class="text-lg font-bold mb-1">${reward.title}</h3>
+                                    <p class="text-sm text-gray-500">${reward.description}</p>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    <h2 class="text-2xl font-semibold mt-8 mb-4">Prizes & Rewards</h2>
+                    <p class="text-gray-500 mb-6">Click on a reward to redeem it with your points!</p>
+                    <div class="rewards-grid">
+                        ${prizes.map(reward => `
+                            <div class="reward-card" onclick="redeemReward(${reward.id})">
+                                <img src="${reward.image}" alt="${reward.title}" class="mx-auto mb-4">
+                                <h3 class="text-lg font-bold mb-1">${reward.title}</h3>
+                                <p class="text-sm text-gray-500">${reward.description}</p>
+                                <p class="points-cost font-semibold mt-2" style="color: var(--dark-green);">Cost: ${reward.pointsRequired} Points</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Calendar Functions
+        function hasEvents(date) {
+            const formattedDate = `${date.getMonth() + 1}/${date.getDate()}/${date.getFullYear()}`;
+            return events[formattedDate] !== undefined;
+        }
+
+        window.renderMonthView = function() {
+            viewMode = 'month';
+            currentDate = new Date(2025, 7, today.getDate());
+            renderCalendarContent();
+        }
+
+        window.renderDayView = function(date) {
+            viewMode = 'day';
+            currentDate = date;
+            renderCalendarContent();
+        }
+
+        window.navigateDay = function(direction) {
+            currentDate.setDate(currentDate.getDate() + direction);
+            renderCalendarContent();
+        }
+
+        function renderCalendarContent() {
+            let html = '';
+            let title = '';
+            let navHtml = '';
+
+            if (viewMode === 'month') {
+                title = 'August 2025';
+                navHtml = `<button onclick="renderDayView(new Date(2025, 7, ${today.getDate()}))" class="nav-btn-icon">Today</button>`;
+
+                const month = 7; // August is month 7
+                const year = 2025;
+                const firstDay = new Date(year, month, 1).getDay();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                let gridHtml = '<div class="month-view-grid">';
+                const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+                dayNames.forEach(day => { gridHtml += `<div class="day-name">${day}</div>`; });
+
+                for (let i = 0; i < firstDay; i++) {
+                    gridHtml += '<div class="calendar-day empty"></div>';
+                }
+
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const date = new Date(year, month, day);
+                    let classes = 'calendar-day';
+                    if (date.toDateString() === today.toDateString()) {
+                        classes += ' today';
+                    }
+                    if (hasEvents(date)) {
+                        classes += ' has-events';
+                    }
+                    gridHtml += `<div class="${classes}" onclick="renderDayView(new Date(2025, 7, ${day}))">${day}</div>`;
+                }
+                gridHtml += '</div>';
+                html = gridHtml;
+            } else { // day view
+                title = currentDate.toDateString();
+                navHtml = `
+                    <button onclick="navigateDay(-1)" class="nav-btn-icon">&lt;</button>
+                    <button onclick="renderMonthView()" class="nav-btn-icon">Month View</button>
+                    <button onclick="navigateDay(1)" class="nav-btn-icon">&gt;</button>
+                `;
+                const formattedDate = `${currentDate.getMonth() + 1}/${currentDate.getDate()}/${currentDate.getFullYear()}`;
+                const dayEvents = events[formattedDate] || ['No specific events or facts for today.'];
+                html = `
+                    <div class="day-view-info">
+                        <h3>Events & Information</h3>
+                        <ul>
+                            ${dayEvents.map(event => `<li>${event}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+
+            contentArea.innerHTML = `
+                <div class="calendar-container">
+                    <div class="calendar-header">
+                        <h2 id="calendar-title">${title}</h2>
+                        <div class="calendar-nav" id="calendar-nav-buttons">${navHtml}</div>
+                    </div>
+                    <div>${html}</div>
+                </div>
+            `;
+        }
+
+        function renderCalendar() {
+            renderCalendarContent();
+        }
+
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            if (loggedInUser) {
+                login(loggedInUser);
+            }
+        });
+
+        signupForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = signupUsernameInput.value;
+            const password = signupPasswordInput.value;
+            const city = signupCityInput.value;
+
+            if (userAccounts[username]) {
+                showActionModal('Username already exists. Please choose another.');
+                return;
+            }
+
+            userAccounts[username] = { username, password, city, score: 0, rewards: [], questLog: {} };
+            localStorage.setItem('userAccounts', JSON.stringify(userAccounts));
+            login(username, true);
+        });
+
+        document.querySelectorAll('.nav-btn').forEach(button => {
+            button.addEventListener('click', (e) => {
+                document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+                e.currentTarget.classList.add('active');
+
+                switch(e.currentTarget.id) {
+                    case 'dashboard-btn':
+                        renderDashboard();
+                        break;
+                    case 'leaderboard-btn':
+                        renderLeaderboard();
+                        break;
+                    case 'rewards-btn':
+                        renderRewards();
+                        break;
+                    case 'calendar-btn':
+                        renderCalendar();
+                        break;
+                }
+            });
+        });
+
+        logoutBtn.addEventListener('click', logout);
+        closeModalBtn.addEventListener('click', hideActionModal);
+
+        confirmRewardBtn.addEventListener('click', () => {
+            if (currentRewardToRedeem) {
+                const reward = rewardsData.find(r => r.id === currentRewardToRedeem);
+                userScore -= reward.pointsRequired;
+                userRewards.push(reward.id);
+                saveUserData();
+                renderRewards();
+                hideActionModal();
+                showActionModal(`You successfully redeemed "${reward.title}"!`);
+                setTimeout(hideActionModal, 3000);
+            }
+        });
+
+        cancelRewardBtn.addEventListener('click', () => {
+            currentRewardToRedeem = null;
+            hideActionModal();
+        });
+    </script>
+</body>
+</html>
